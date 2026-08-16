@@ -208,6 +208,57 @@
 		<Key ID="STR_stx_logistics_nudgeSizeCoefInfo">
 			<English>Time multiplier for nudging an object</English>
 		</Key>
+		<Key ID="STR_stx_logistics_defaultPlacementAlignmentName">
+			<English>Default placement alignment</English>
+		</Key>
+		<Key ID="STR_stx_logistics_defaultPlacementAlignmentInfo">
+			<English>Whether construction objects initially remain level with the sea or align to the terrain surface</English>
+		</Key>
+		<Key ID="STR_stx_logistics_defaultGroundClippingName">
+			<English>Allow ground clipping by default</English>
+		</Key>
+		<Key ID="STR_stx_logistics_defaultGroundClippingInfo">
+			<English>Whether construction objects may initially be lowered into the terrain</English>
+		</Key>
+		<Key ID="STR_stx_logistics_heightAdjustmentStepName">
+			<English>Height adjustment step</English>
+		</Key>
+		<Key ID="STR_stx_logistics_heightAdjustmentStepInfo">
+			<English>Vertical distance in metres applied by each Alt + mouse-wheel step</English>
+		</Key>
+		<Key ID="STR_stx_logistics_seaLevel">
+			<English>Sea level</English>
+		</Key>
+		<Key ID="STR_stx_logistics_terrain">
+			<English>Terrain</English>
+		</Key>
+		<Key ID="STR_stx_logistics_on">
+			<English>On</English>
+		</Key>
+		<Key ID="STR_stx_logistics_confirm">
+			<English>Confirm</English>
+		</Key>
+		<Key ID="STR_stx_logistics_cancel">
+			<English>Cancel</English>
+		</Key>
+		<Key ID="STR_stx_logistics_rotateX">
+			<English>Rotate X</English>
+		</Key>
+		<Key ID="STR_stx_logistics_rotateY">
+			<English>Rotate Y</English>
+		</Key>
+		<Key ID="STR_stx_logistics_rotateZ">
+			<English>Rotate Z</English>
+		</Key>
+		<Key ID="STR_stx_logistics_adjustHeight">
+			<English>Adjust height (%1 m)</English>
+		</Key>
+		<Key ID="STR_stx_logistics_alignmentMode">
+			<English>Alignment: %1</English>
+		</Key>
+		<Key ID="STR_stx_logistics_groundClippingMode">
+			<English>Ground clipping: %1</English>
+		</Key>
 		<Key ID="STR_stx_logistics_off">
 			<English>Off</English>
 		</Key>
