@@ -17,15 +17,50 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 	if (isNil QGVAR(isPlacing)) then {
 		disableSerialization;
 		private _display = findDisplay 46;
-		
+
 		_display displayAddEventHandler ["MouseZChanged",{
 			if (GVAR(isPlacing) != PLACE_WAITING) exitWith {false};
 			switch true do {
+				case cba_events_alt : {
+					GVAR(objectHeightOffset) = GVAR(objectHeightOffset) + ((_this # 1) * GVAR(heightAdjustmentStep));
+					call FUNC(constructionShowHint);
+				};
 				case cba_events_shift : {GVAR(objectRotationX) = GVAR(objectRotationX) + ((_this # 1) * 5)};
 				case cba_events_control : {GVAR(objectRotationY) = GVAR(objectRotationY) + ((_this # 1) * 5)};
 				default {GVAR(objectRotationZ) = GVAR(objectRotationZ) + ((_this # 1) * 5)};
 			};
 			true
+		}];
+
+		_display displayAddEventHandler ["KeyDown",{
+			if (GVAR(isPlacing) != PLACE_WAITING) exitWith {false};
+			params ["","_key"];
+
+			if (_key in GVAR(placementPressedKeys)) exitWith {_key in [DIK_T,DIK_C]};
+			GVAR(placementPressedKeys) pushBackUnique _key;
+
+			switch _key do {
+				case DIK_T: {
+					GVAR(placementAlignTerrain) = !GVAR(placementAlignTerrain);
+					call FUNC(constructionShowHint);
+					true
+				};
+				case DIK_C: {
+					GVAR(placementAllowClipping) = !GVAR(placementAllowClipping);
+					call FUNC(constructionShowHint);
+					true
+				};
+				default {false};
+			};
+		}];
+
+		_display displayAddEventHandler ["KeyUp",{
+			params ["","_key"];
+			private _index = GVAR(placementPressedKeys) find _key;
+			if (_index != -1) then {
+				GVAR(placementPressedKeys) deleteAt _index;
+			};
+			false
 		}];
 
 		_display displayAddEventHandler ["MouseButtonDown",{
@@ -42,7 +77,7 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 		{
 			private _xConstruction = _x getVariable [QGVAR(construction),[]];
 			if (_xConstruction isEqualTo []) then {continue};
-			
+
 			private _ghost = (_xConstruction # 1) createVehicleLocal [0,0,0];
 			_ghost disableCollisionWith _vehicle;
 			_ghost disableCollisionWith _unit;
@@ -71,7 +106,7 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 				if (GVAR(ghosts) isEqualTo []) exitWith {};
 
 				private _ghost = GVAR(ghosts) # _index;
-				
+
 				_index = _index + 1;
 				_args set [0,[_index,0] select (_index >= count GVAR(ghosts))];
 
@@ -92,6 +127,10 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 	GVAR(objectRotationX) = 0;
 	GVAR(objectRotationY) = 0;
 	GVAR(objectRotationZ) = 0;
+	GVAR(objectHeightOffset) = 0;
+	GVAR(placementAlignTerrain) = GVAR(defaultPlacementAlignment) == 1;
+	GVAR(placementAllowClipping) = GVAR(defaultGroundClipping);
+	GVAR(placementPressedKeys) = [];
 	GVAR(isPlacing) = PLACE_WAITING;
 
 	private _helper = "Logic" createVehicleLocal [0,0,0];
@@ -100,11 +139,7 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 	_object disableCollisionWith _unit;
 	_object attachTo [_helper,[0,0,0]];
 
-	["CONFIRM","CANCEL","ROTATE",[
-		["alt",localize "str_3den_display3den_entitymenu_movesurface_text"],
-		["shift",localize "str_disp_conf_xaxis"],
-		["control", localize "str_disp_conf_yaxis"]
-	]] call ace_interaction_fnc_showMouseHint;
+	call FUNC(constructionShowHint);
 	private _mouseClickID = [_unit,"DefaultAction",{GVAR(isPlacing) == PLACE_WAITING},{GVAR(isPlacing) = PLACE_APPROVE}] call ace_common_fnc_addActionEventHandler;
 	[QGVAR(onDeployStart),[_unit,_helper,_object,_construction]] call CBA_fnc_localEvent;
 
@@ -125,7 +160,7 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 				GVAR(isPlacing) = PLACE_CANCEL;
 				[_unit,_helper,_object,_construction] call FUNC(constructionDeploy);
 			};
-			
+
 			deleteVehicle _object;
 			deleteVehicle _helper;
 			{deleteVehicle _x} forEach GVAR(ghosts);
@@ -138,13 +173,19 @@ private _construction = [_vehicle,_class,_name,_cost,_buildTime,_initFnc];
 		private _start = eyePos _unit;
 		private _camViewDir = getCameraViewDirection _unit;
 		private _basePos = _start vectorAdd (_camViewDir vectorMultiply _distance);
-		_basePos set [2,(_basePos # 2 - _height * 0.3) max (getTerrainHeightASL _basePos + _height / 2 - 0.1)];
+		private _targetHeight = _basePos # 2 - _height * 0.3 + GVAR(objectHeightOffset);
+
+		if (!GVAR(placementAllowClipping)) then {
+			_targetHeight = _targetHeight max (getTerrainHeightASL _basePos + _height / 2 - 0.1);
+		};
+
+		_basePos set [2,_targetHeight];
 
 		_helper setPosASL _basePos;
 
 		private _vZ =  180 + GVAR(objectRotationZ) + getDir _unit;
-		
-		if (cba_events_alt) then {
+
+		if (GVAR(placementAlignTerrain)) then {
 			_helper setDir _vZ;
 			_helper setVectorUp (surfaceNormal _basePos);
 		} else {

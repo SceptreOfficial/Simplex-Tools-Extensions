@@ -21,6 +21,39 @@
 ] call CBA_fnc_addSetting;
 
 [
+	QGVAR(defaultPlacementAlignment),
+	"LIST",
+	[LSTRING(defaultPlacementAlignmentName),LSTRING(defaultPlacementAlignmentInfo)],
+	[LSTRING(category),LSTRING(construction)],
+	[[0,1],[LSTRING(seaLevel),LSTRING(terrain)],0],
+	false,
+	{},
+	false
+] call CBA_fnc_addSetting;
+
+[
+	QGVAR(defaultGroundClipping),
+	"CHECKBOX",
+	[LSTRING(defaultGroundClippingName),LSTRING(defaultGroundClippingInfo)],
+	[LSTRING(category),LSTRING(construction)],
+	false,
+	false,
+	{},
+	false
+] call CBA_fnc_addSetting;
+
+[
+	QGVAR(heightAdjustmentStep),
+	"SLIDER",
+	[LSTRING(heightAdjustmentStepName),LSTRING(heightAdjustmentStepInfo)],
+	[LSTRING(category),LSTRING(construction)],
+	[0.01,1,0.1,2],
+	false,
+	{},
+	false
+] call CBA_fnc_addSetting;
+
+[
 	QGVAR(nudgeSizeCoef),
 	"SLIDER",
 	[LSTRING(nudgeSizeCoefName),LSTRING(nudgeSizeCoefInfo)],
@@ -42,7 +75,7 @@ GVAR(constructionBoxes) = [];
 
 			_actionData set [1,format [LLSTRING(constructionFormat),_vehicle getVariable [QGVAR(constructionBudget),0]]];
 			_actionData set [5,{
-				private _vehicle = _this # 0;				
+				private _vehicle = _this # 0;
 				private _actions = [];
 
 				{
@@ -71,8 +104,18 @@ GVAR(constructionBoxes) = [];
 	params ["_object","_builder"];
 
 	private _distance = 2.5 max (sizeOf typeOf _object * 0.65);
-	private _actionTrees = ace_interact_menu_actNamespace getVariable [typeOf _object,[]];
-	
+	private _actionTrees = if (!isNil "ace_interact_menu_fnc_getActionTrees") then {
+		[typeOf _object] call ace_interact_menu_fnc_getActionTrees
+	} else {
+		private _actionStore = missionNamespace getVariable ["ace_interact_menu_actNamespace",createHashMap];
+
+		if (_actionStore isEqualType createHashMap) then {
+			_actionStore getOrDefault [typeOf _object,[]]
+		} else {
+			_actionStore getVariable [typeOf _object,[]]
+		};
+	};
+
 	// Create a custom ace main action with extra distance if it doesn't already exist
 	if (isNil {[_actionTrees,["ACE_MainActions"]] call ace_interact_menu_findActionNode}) then {
 		[_object,0,[],
@@ -116,12 +159,12 @@ GVAR(constructionBoxes) = [];
 				};
 
 				_thisArgs params ["_unit","_object"];
-				
+
 				private _reach = ((AGLToASL positionCameraToWorld [0,0,0]) vectorDistance (_unit modelToWorldVisualWorld (_unit selectionPosition "Head"))) + 2;
 				private _camPosASL = ATLToASL positionCameraToWorld [0,0,0];
 				private _targetPosASL = ATLToASL positionCameraToWorld [0,0,_reach];
 				private _ix = lineIntersectsSurfaces [_camPosASL,_targetPosASL,_unit,cameraOn,true,1,"GEOM","FIRE"];
-				
+
 				if (_ix isNotEqualTo [] && {_ix # 0 # 2 == _object}) then {
 					drawIcon3D ["\A3\Ui_f\data\IGUI\Cfg\simpleTasks\types\interact_ca.paa",[1,1,1,1],ASLToAGL (_ix # 0 # 0),1,1,0];
 				};
@@ -161,7 +204,7 @@ GVAR(constructionBoxes) = [];
 					[QGVAR(objectNudged),[_object,_unit]] call CBA_fnc_globalEvent;
 				},{},[_object,_unit,_ix # 0 # 0]] spawn CBA_fnc_progressBar;
 			},[_camPosASL,_targetPosASL,_object,_unit,_mouseClickID]] call CBA_fnc_waitUntilAndExecute;
-			
+
 		},_this] call CBA_fnc_execNextFrame},{true},{},[],nil,_distance] call ace_interact_menu_fnc_createAction
 	] call ace_interact_menu_fnc_addActionToObject;
 }] call CBA_fnc_addEventHandler;

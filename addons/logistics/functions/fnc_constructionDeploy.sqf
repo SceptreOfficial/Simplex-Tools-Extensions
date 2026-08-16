@@ -22,8 +22,15 @@ _construction append [_pos,_dir,_up];
 private _box = "Land_WoodenBox_02_F" createVehicle [0,0,0];
 _box setObjectMaterialGlobal [0,"\a3\data_f\default.rvmat"];
 _box setObjectTextureGlobal [0,"#(rgb,8,8,3)color(1,1,1,0.5)"];
-_box setPosWorld _pos;
-_box setVectorDirAndUp [_dir,_up];
+
+// The crate must remain reachable even when the finished object is elevated or clipped into terrain.
+private _boxUp = surfaceNormal _pos;
+
+_box setDir (_dir # 0 atan2 _dir # 1);
+_box setVectorUp _boxUp;
+// ATL zero lets the engine put the crate's model origin directly on the local terrain.
+// Do not add a bounding-box offset here: Land_WoodenBox_02_F already has a ground-level origin.
+_box setPosATL [_pos # 0,_pos # 1,0];
 _box setVariable [QGVAR(constructionParent),_vehicle,true];
 _box setVariable [QGVAR(construction),_construction,true];
 _box setVariable [QGVAR(constructionProgress),_buildTime,true];

@@ -14,6 +14,7 @@ PREP(constructionPlaced);
 PREP(constructionPool);
 PREP(constructionPoolSet);
 PREP(constructionPoolUpdate);
+PREP(constructionShowHint);
 PREP(deployResupply);
 PREP(hubMenu);
 PREP(inventoryDummy);
